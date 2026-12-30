@@ -1,0 +1,17 @@
+# Built
+.build/
+Arrowcut.app/
+*.xcodeproj/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Yours alone: a phone number for the About window, and notes about your own footage
+Resources/contact.txt
+private/
+
+# Footage and results
+*.mov
+*.mp4
+/output/
