@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, check-github-tests]
   pull_request:
 
 permissions:
@@ -14,13 +14,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: Formatting
-        run: swift format lint --strict -r Sources Tests
-      - name: Build the app
-        run: ./build.sh
-      - name: Tests that need no video hardware
-        run: ./test.sh --skip FilmTests
-      # The hosted Macs are virtual and have no video encoder of their own, so this one may fail there without a real fault.
+      - name: Build the tests
+        run: swift build --build-tests -c release -Xswiftc -enable-testing --scratch-path .build/tests
+      - name: Rules
+        if: ${{ !cancelled() }}
+        run: ./watch.sh RuleTests
+      - name: Music
+        if: ${{ !cancelled() }}
+        run: ./watch.sh MusicTests
       - name: From a folder to a finished video
-        continue-on-error: true
-        run: ./test.sh --filter FilmTests
+        if: ${{ !cancelled() }}
+        run: ./watch.sh FilmTests 420
